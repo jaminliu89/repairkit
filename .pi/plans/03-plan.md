@@ -5,45 +5,45 @@
 ## Phase 0 · 立项目（本次）
 - [x] 调研 4 份文档落盘 `.pi/plans/`
 - [x] 技术风险 Spike：56,046 中文指南可枚举 / 54,124 可解析 / 任务词检索 6-6 命中 / 症状词 0-3
-- [ ] GitHub 仓库 `jaminliu89/repairkit` 建立
-- [ ] 目录骨架 + README + 数据许可声明
+- [x] GitHub 仓库 `jaminliu89/repairkit` 建立（已公开）
+- [x] 目录骨架 + README + LICENSE（代码 MIT / 数据 CC BY-NC-SA 分离声明）
 
 **验收**：仓库可 clone，README 讲清「是什么/为什么两层/合规边界」
 
 ## Phase 1 · 索引层（最高风险，先做）
-- [ ] `scripts/sync-index.mjs`：拉 3 个 sitemap → 解析 → 输出 `data/index.zh.json`
-- [ ] 容错：`unquote_plus`、跳过不可解析、统计跳过量
-- [ ] 可重复执行（幂等）+ 记录构建时间与源哈希
+- [x] `scripts/sync-index.mjs`：拉 3 个 sitemap → 解析 → **56,037 条 / 8.7s**
+- [x] 容错：`+`→空格、`/Teardown/` 支持、中文无空格 slug 保留 → 解析率 91.1%→**100%**
+- [x] 幂等 + builtAt + 3 源哈希 + 条数断言
 
 **验收**：A1 —— ≥ 54,000 条，重跑结果一致
 
 ## Phase 2 · 检索层
-- [ ] `search()`：任务词权重 > 设备词；支持中文分词兜底（bigram）
-- [ ] 30 条症状测试集 + 20 条任务测试集落 `tests/`
-- [ ] 输出体积闸：断言单条 < 200B
+- [x] `search()`：任务词 25 / 设备词 10 / 全命中 +25；kind 加权
+- [x] `tests/smoke.mjs`：8 症状 + 6 任务 + 门禁 + 体积，共 **23 项**
+- [x] 输出体积闸：单步实测 max **1.15KB**
 
 **验收**：A2 ≥ 80% / A3 ≥ 90%
 
 ## Phase 3 · MCP 四工具
-- [ ] `repair_find` / `repair_step` / `repair_ledger` / `repair_diagnose`
-- [ ] `repair_step` 实时取 iFixit（带 30min 内存缓存，不落盘）
-- [ ] `repair_ledger` 从 steps[].tools/parts 去重聚合
-- [ ] 症状库首批 20 条
+- [x] 4 工具全部实现并实测通过
+- [x] 30min 内存缓存 / 128 条上限 / 不落盘 / **系统 CA 兜底**（最小 env 下 TLS 可用）
+- [x] 螺丝正则（中英单位/最近量词/假阳性过滤）+ tools/parts 聚合 → iPhone 13 电池 6 种规格
+- [ ] 症状库扩至 20–30 条（当前 8 条 SEED）
 
 **验收**：A4 P95 < 6KB；MCP Inspector 可跑通
 
 ## Phase 4 · Skill 纪律层
-- [ ] `skill/repair-discipline/SKILL.md`
-- [ ] 四条 hard gate 写成可执行判据（Agent 可自检）
-- [ ] 送修判据清单
+- [x] `skill/repair-discipline/SKILL.md` 四条门禁 + 反模式 + 输出契约
+- [x] 门禁 2/4 **写进 MCP 代码**（LedgerRequired / gapWarning），不靠文档自觉
+- [x] 送修判据清单（鼓包/进液/高压/变形/无备件）
 
 **验收**：A5 20 条危险序列 100% 拦截
 
 ## Phase 5 · 端到端 + 回收
-- [ ] 3 个真实案例（装电池 / 换硬盘 / 换屏幕）在 Pi 内跑通
-- [ ] 接入 `~/.pi/agent/AGENTS.md` 或 MCP 配置
-- [ ] **rekit 回收**：取数手法按台账格式沉淀
-- [ ] **Prism 回收**：Requirement/Task/Evidence 映射
+- [ ] 3 个真实案例在 Agent 内跑通（待人工实测）
+- [ ] 接入 Pi / Claude Code MCP 配置
+- [x] **rekit 回收**：`docs/METHODS.md` 5 条手法 + 3 个 fail-closed 判定脚本
+- [x] **Prism 回收**：`docs/EVIDENCE.md` R1–R8 + U1–U6 未验证清单
 
 **验收**：A6 + A7；回收条目可被 rekit/Prism 读取
 

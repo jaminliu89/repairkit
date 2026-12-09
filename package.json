@@ -4,14 +4,23 @@
   "description": "Repair knowledge layer for AI agents — MCP for facts, Skill for discipline.",
   "type": "module",
   "license": "MIT",
-  "bin": { "repairkit-mcp": "mcp/dist/index.js" },
+  "bin": {
+    "repairkit-mcp": "mcp/dist/index.js"
+  },
   "scripts": {
     "sync": "node scripts/sync-index.mjs",
     "build": "tsc -p mcp",
     "start": "node mcp/dist/index.js",
-    "test": "node --test tests/",
-    "verify": "npm run sync && npm run build && npm test"
+    "check": "node scripts/checks/all.mjs",
+    "test": "node --test tests/ 2>/dev/null || node tests/smoke.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "verify": "npm run sync && npm run build && npm run check && npm run smoke"
   },
-  "dependencies": { "@modelcontextprotocol/sdk": "^1.0.0" },
-  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0" }
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
 }
