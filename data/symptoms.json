@@ -1,0 +1,126 @@
+{
+  "$schema": "./symptoms.schema.json",
+  "version": "0.1.0",
+  "status": "SEED — 需维修专家复核后转正",
+  "note": "初始症状库由通用维修知识推导，未经专业技师逐条复核。每条标 confidence：common=高置信、verify=需实测确认。Agent 输出时必须保留 escalate 字段。",
+  "symptoms": [
+    {
+      "id": "no-charge",
+      "symptom": "不充电",
+      "aliases": ["充不进电", "插上没反应", "充电没反应", "越充越少", "插着显示在充但不涨"],
+      "devices": ["phone", "laptop", "tablet"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "接口内绒毛/灰尘压实", "verify": "手电筒斜照充电口，看是否有灰黑色压实层", "if_yes": "断电后用木质牙签/塑料挑针轻挑，勿用金属", "task": null },
+        { "cause": "线材或充电头故障", "verify": "换一套已知良好的线与头，等待 15 分钟", "if_yes": "线材问题，更换即可" },
+        { "cause": "接口氧化/引脚变形", "verify": "放大看引脚是否齐平、有无发绿", "then_task": "充电口更换" },
+        { "cause": "电池老化", "verify": "iPhone: 设置-电池-电池健康 <80%；安卓: 拨号 *#*#4636#*#*", "then_task": "电池更换" },
+        { "cause": "主板充电管理芯片", "verify": "换口换电池后仍无效", "escalate": "建议送修，非用户可解" }
+      ],
+      "safety": ["拆机前必须关机", "锂电池鼓包时禁止继续按压或充电"],
+      "escalate": "进液后仍通电尝试、或电池明显鼓包 → 立即停手送修"
+    },
+    {
+      "id": "no-boot",
+      "symptom": "开不了机",
+      "aliases": ["无法开机", "按电源没反应", "黑屏不启动", "亮灯但不显示"],
+      "devices": ["phone", "laptop", "tablet", "console"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "电量耗尽且充电不足", "verify": "原装充电器充 30 分钟再试", "if_yes": "正常，注意低温环境充电慢" },
+        { "cause": "强制重启可恢复的软故障", "verify": "iPhone 8+: 快按音量+/音量-/长按电源 15s；安卓: 电源+音量下 10s", "if_yes": "软故障，已恢复" },
+        { "cause": "电池失效", "verify": "接充电器时能开机、拔掉立即断电", "then_task": "电池更换" },
+        { "cause": "屏幕或排线故障（实际在运行）", "verify": "静音拨片拨动听是否有振动/提示音", "then_task": "屏幕更换" },
+        { "cause": "主板/电源键故障", "verify": "以上均无效", "escalate": "建议送修" }
+      ],
+      "safety": ["禁止在进液未干燥的情况下通电", "禁止用微波炉/烤箱烘干"],
+      "escalate": "进液、跌落、异味或发热 → 停手送修"
+    },
+    {
+      "id": "cracked-screen",
+      "symptom": "屏幕碎了",
+      "aliases": ["碎屏", "屏幕裂了", "玻璃破了", "外屏碎但能显示"],
+      "devices": ["phone", "tablet"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "仅外层玻璃碎，触控与显示正常", "verify": "测试全屏触控网格、检查有无亮点/漏液黑斑", "then_task": "屏幕更换" },
+        { "cause": "显示层受损（漏液/亮线/黑斑）", "verify": "纯色背景逐色检查", "then_task": "屏幕组件更换", "note": "需整屏更换，成本更高" },
+        { "cause": "触控失效但显示正常", "verify": "拨号界面画满全屏", "then_task": "屏幕更换" }
+      ],
+      "safety": ["碎裂玻璃必须戴护目镜并贴胶带防飞溅", "拆屏前断开电池排线，否则可能烧背光"],
+      "escalate": "边框变形 / 机身弯曲 → 换屏后仍可能开裂，建议先校形"
+    },
+    {
+      "id": "battery-health",
+      "symptom": "电池不耐用",
+      "aliases": ["掉电快", "电池健康低", "续航差", "要一直插着电"],
+      "devices": ["phone", "laptop"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "后台耗电异常", "verify": "看电池用量排行，是否有单应用占比 >40%", "if_yes": "先处理软件，勿急着换电池" },
+        { "cause": "电池循环次数高", "verify": "iPhone 电池健康 <80%；Mac: 关于本机-系统报告-电源-循环次数", "then_task": "电池更换" },
+        { "cause": "鼓包", "verify": "平放桌面看是否翘起、后盖是否顶开", "escalate": "立即停用送修，禁止自行拆" }
+      ],
+      "safety": ["鼓包锂电池禁止穿刺、弯折、充电", "更换需先放电至 25% 以下"],
+      "escalate": "鼓包 / 发烫 / 异味 → 立即停用"
+    },
+    {
+      "id": "overheat",
+      "symptom": "发烫",
+      "aliases": ["发热严重", "烫手", "过热关机"],
+      "devices": ["phone", "laptop", "console"],
+      "confidence": "verify",
+      "branches": [
+        { "cause": "散热风道堵塞", "verify": "听风扇声音是否尖锐、出风口风力是否弱", "then_task": "风扇更换" },
+        { "cause": "硅脂干涸", "verify": "满载时温度骤升且降频", "then_task": "拆解", "note": "需重新涂硅脂" },
+        { "cause": "电池异常发热", "verify": "待机也烫、且集中在电池区域", "escalate": "停用送修" }
+      ],
+      "safety": ["拆机前必须断电并等待电容放电", "禁止在通电状态下插拔风扇"],
+      "escalate": "待机发烫 + 异味 → 立即断电停用"
+    },
+    {
+      "id": "no-sound",
+      "symptom": "没声音",
+      "aliases": ["扬声器不响", "外放无声", "只有一边有声"],
+      "devices": ["phone", "laptop", "tablet"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "扬声器孔被灰尘/异物堵塞", "verify": "软毛刷轻刷出音孔后重试", "if_yes": "清理即可" },
+        { "cause": "系统音量为 0 或蓝牙占用", "verify": "检查音量、断开蓝牙、关闭勿扰", "if_yes": "软件问题" },
+        { "cause": "扬声器单体损坏", "verify": "清理与软件排除后仍无声", "then_task": "扬声器更换" }
+      ],
+      "safety": ["禁止用尖锐物捅扬声器孔，会刺破振膜"],
+      "escalate": "进水后无声 → 可能腐蚀，需拆机清洁"
+    },
+    {
+      "id": "keyboard-issue",
+      "symptom": "键盘失灵",
+      "aliases": ["按键不灵", "键盘没反应", "个别键打不出", "键盘连击"],
+      "devices": ["laptop"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "键帽下异物", "verify": "拔下键帽看是否有碎屑", "if_yes": "清理键帽" },
+        { "cause": "进液腐蚀", "verify": "回忆是否有泼溅史，按键是否成片失灵", "then_task": "键盘更换" },
+        { "cause": "排线松动", "verify": "按压掌托区域是否时好时坏", "then_task": "键盘更换" },
+        { "cause": "外接键盘正常但内置不行", "verify": "插 USB 键盘测试", "if_yes": "确认内置键盘硬件问题" }
+      ],
+      "safety": ["拆电池后再拔键盘排线", "注意排线锁扣方向，硬拔会撕断"],
+      "escalate": "整片按键失灵 + 有泼溅史 → 可能主板腐蚀，需专业清洁"
+    },
+    {
+      "id": "slow-storage",
+      "symptom": "电脑很卡",
+      "aliases": ["开机慢", "硬盘满", "卡顿", "响应慢"],
+      "devices": ["laptop", "desktop"],
+      "confidence": "common",
+      "branches": [
+        { "cause": "存储空间不足（<10% 剩余）", "verify": "看磁盘剩余空间", "if_yes": "先清理，勿急换硬件" },
+        { "cause": "机械硬盘或老式 SATA SSD 老化", "verify": "看是否 HDD；CrystalDiskInfo 健康度", "then_task": "硬盘更换" },
+        { "cause": "内存不足交换频繁", "verify": "任务管理器看内存占用是否长期 >85%", "then_task": "内存更换" },
+        { "cause": "散热不良降频", "verify": "满载温度与频率", "then_task": "风扇更换" }
+      ],
+      "safety": ["换硬盘前必须完整备份并做可启动介质", "拆机先断电池"],
+      "escalate": "换 SSD 后仍卡 → 检查主板/内存，不必继续换件"
+    }
+  ]
+}

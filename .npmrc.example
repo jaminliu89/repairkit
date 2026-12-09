@@ -1,0 +1,4 @@
+# 若你的 npm cache 指向不可写路径，或需要隔离依赖，复制为 .npmrc
+cache=~/.npm-cache
+registry=https://registry.npmmirror.com
+install-links=false
